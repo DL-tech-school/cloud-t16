@@ -3,17 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Interactive Cloud</title>
+    <title>Crypto Cloud - Interactive</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/wordcloud2.js/1.1.0/wordcloud2.min.js"></script>
     
     <style>
-        body { margin: 0; background: #050505; color: #00f3ff; font-family: 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; }
-        #ui-layer { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; background: rgba(10, 10, 10, 0.9); padding: 10px 20px; border-radius: 50px; border: 1px solid #00f3ff; box-shadow: 0 0 20px rgba(0, 243, 255, 0.3); z-index: 100; }
+        /* ЗМІНИЛИ ФОН: тепер він темно-сірий, а не вугільно-чорний */
+        body { margin: 0; background: #1a1c22; color: #fff; font-family: 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; }
+        
+        #ui-layer { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 10px 20px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); z-index: 100; }
         input { background: transparent; border: none; color: #fff; outline: none; font-size: 18px; width: 180px; }
-        button#send-btn { background: #00f3ff; border: none; border-radius: 25px; padding: 8px 20px; color: #000; font-weight: bold; cursor: pointer; }
-        #reset-btn { position: fixed; top: 10px; right: 10px; background: transparent; border: 1px solid rgba(0, 243, 255, 0.1); color: rgba(0, 243, 255, 0.2); font-size: 10px; cursor: pointer; z-index: 50; }
+        button#send-btn { background: #6366f1; border: none; border-radius: 25px; padding: 8px 20px; color: #fff; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button#send-btn:hover { background: #4f46e5; }
+        
+        #reset-btn { position: fixed; top: 10px; right: 10px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.4); font-size: 10px; cursor: pointer; z-index: 50; padding: 5px; border-radius: 5px; }
         #canvas-container { width: 100vw; height: 100vh; }
         canvas { width: 100%; height: 100%; }
     </style>
@@ -30,7 +34,6 @@
     <div id="canvas-container"><canvas id="cloud_canvas"></canvas></div>
 
     <script>
-        // ТВОЇ ДАНІ ЗІ СКРІНШОТА
         const firebaseConfig = {
             apiKey: "AIzaSyCslqUtrEslbxPh0RXv07wMrtEx9pN44e4",
             authDomain: "cloud-t16.firebaseapp.com",
@@ -38,7 +41,7 @@
             storageBucket: "cloud-t16.firebasestorage.app",
             messagingSenderId: "547055190014",
             appId: "1:547055190014:web:d0b499db8988c7cffb4aaf",
-            databaseURL: "https://cloud-t16-default-rtdb.europe-west1.firebasedatabase.app/" // Стандартна адреса для твого ID
+            databaseURL: "https://cloud-t16-default-rtdb.europe-west1.firebasedatabase.app/" 
         };
         
         firebase.initializeApp(firebaseConfig);
@@ -62,24 +65,29 @@
             const wordList = [];
             if (data) {
                 for (const [text, count] of Object.entries(data)) {
-                    wordList.push([text, count * 10 + 20]);
+                    wordList.push([text, count * 10 + 25]);
                 }
             }
             renderCloud(wordList);
         });
 
+        // ПАЛІТРА: 5 гармонійних кольорів (Синій, Блакитний, Фіолетовий, Рожевий, Світло-синій)
+        const colors = ['#3b82f6', '#0ea5e9', '#8b5cf6', '#d946ef', '#6366f1'];
+
         function renderCloud(list) {
             const canvas = document.getElementById('cloud_canvas');
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
+            
             WordCloud(canvas, {
                 list: list.length ? list : [['Чекаємо...', 20]],
-                gridSize: 10,
+                gridSize: 18, // ЗБІЛЬШЕНО: тепер відстань між словами більша
                 weightFactor: 1,
                 fontFamily: 'Segoe UI Semibold',
-                color: () => `hsl(${Math.random() * 40 + 180}, 100%, 60%)`,
-                backgroundColor: '#050505',
-                rotateRatio: 0
+                color: () => colors[Math.floor(Math.random() * colors.length)], // Вибір з 5 кольорів
+                backgroundColor: '#1a1c22', // Новий фон
+                rotateRatio: 0,
+                clearCanvas: true
             });
         }
 
